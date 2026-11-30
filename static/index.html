@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEVM — Large Emotional Voice Model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="h-screen overflow-hidden flex text-sm antialiased bg-white text-[#0B2239] selection:bg-sky-200 selection:text-[#0B2239]">
+
+  <!-- Column 1: Left Sidebar (Crisp White + Sky/Ocean Blue Accents) -->
+  <aside class="w-72 bg-[#F7FAFF] border-r border-[#C9DCF4] flex flex-col justify-between shrink-0">
+    <div class="p-4 space-y-4 overflow-y-auto">
+
+      <!-- Custom Geometric SVG Brand Mark + LEVM Header -->
+      <div class="flex items-center justify-between pb-1">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white border border-[#B8D0EC] flex items-center justify-center shadow-sm">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="LEVM Acoustic Bridge Logo">
+              <path d="M3 14C5.5 14 6.5 7 9 7C11.5 7 12.5 17 15 17C17.5 17 18.5 10 21 10" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="3" cy="14" r="2" fill="#0F4C81"/>
+              <circle cx="21" cy="10" r="2" fill="#0EA5E9"/>
+              <path d="M4.5 18.5C8.5 20.5 15.5 20.5 19.5 18.5" stroke="#1D4ED8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-[#0B2239] tracking-tight text-base leading-tight">LEVM</div>
+            <div class="text-[11px] text-[#4A6582]">Cross-Lingual Voice OS</div>
+          </div>
+        </div>
+        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#E6F1FC] text-[#0F4C81] border border-[#B8D0EC]">v1.2</span>
+      </div>
+
+      <button id="newChatBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-[#EAF2FC] border border-[#B8D0EC] text-[#0B2239] font-semibold flex items-center justify-center gap-2 shadow-xs transition">
+        <i data-lucide="plus" class="w-4 h-4 text-[#0284C7]"></i> New Voice Session
+      </button>
+
+      <!-- Segmented Model Switcher -->
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#4A6582] mb-2">Model Route</div>
+        <div class="grid grid-cols-2 gap-1.5" id="modelSelector">
+          <button type="button" data-provider="auto" class="provider-btn col-span-2 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#0284C7] border border-[#0284C7] text-white shadow-xs transition">Auto-Route (Smart)</button>
+          <button type="button" data-provider="openai" class="provider-btn py-1.5 px-2 rounded-lg text-xs bg-white border border-[#C9DCF4] text-[#0B2239] hover:bg-[#EAF2FC] transition">OpenAI GPT</button>
+          <button type="button" data-provider="anthropic" class="provider-btn py-1.5 px-2 rounded-lg text-xs bg-white border border-[#C9DCF4] text-[#0B2239] hover:bg-[#EAF2FC] transition">Claude</button>
+          <button type="button" data-provider="google" class="provider-btn py-1.5 px-2 rounded-lg text-xs bg-white border border-[#C9DCF4] text-[#0B2239] hover:bg-[#EAF2FC] transition">Gemini</button>
+          <button type="button" data-provider="groq" class="provider-btn py-1.5 px-2 rounded-lg text-xs bg-white border border-[#C9DCF4] text-[#0B2239] hover:bg-[#EAF2FC] transition">Groq Fast</button>
+        </div>
+      </div>
+
+      <!-- Speak / Input Indian Language, Regional Dialect & Locked Output Language -->
+      <div class="space-y-2.5 pt-1">
+        <div>
+          <label for="languageSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[#4A6582] mb-1">Speak / Input Language (India)</label>
+          <select id="languageSelect" class="w-full bg-white border border-[#B8D0EC] rounded-lg px-2.5 py-2 text-xs text-[#0B2239] font-medium focus:outline-none focus:border-[#0284C7] transition"></select>
+        </div>
+        <div>
+          <label for="dialectSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[#4A6582] mb-1">Regional Dialect & Slang</label>
+          <select id="dialectSelect" class="w-full bg-white border border-[#B8D0EC] rounded-lg px-2.5 py-2 text-xs text-[#0B2239] font-medium focus:outline-none focus:border-[#0284C7] transition"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#4A6582] mb-1">Output Language (Fixed)</label>
+          <div title="Output language is permanently locked to English" class="w-full bg-[#EBF3FD] border border-[#B8D0EC] rounded-lg px-2.5 py-2 text-xs text-[#0F4C81] flex items-center justify-between select-none">
+            <span class="font-semibold">English (Default)</span>
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white text-[#0284C7] border border-[#B8D0EC]">
+              <i data-lucide="lock" class="w-3 h-3"></i> Locked
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sessions + RAG -->
+      <div class="pt-1">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#4A6582]">Sessions</span>
+          <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white text-[#0284C7] border border-[#B8D0EC]">RAG Active</span>
+        </div>
+        <div id="sessionList" class="space-y-1 max-h-36 overflow-y-auto text-xs text-[#0B2239]"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Sidebar Utilities -->
+    <div class="p-3 border-t border-[#C9DCF4] bg-white space-y-2 text-xs">
+      <div id="providerStatus" class="flex items-center gap-2 text-[#4A6582] px-1">
+        <span class="w-2 h-2 rounded-full bg-[#0284C7]"></span>
+        <span>Checking providers...</span>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="openKeysBtn" type="button" class="py-1.5 px-2 rounded-lg bg-[#F7FAFF] hover:bg-[#EAF2FC] border border-[#C9DCF4] text-[#0B2239] font-medium flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="key" class="w-3.5 h-3.5 text-[#0284C7]"></i> API Keys
+        </button>
+        <button id="openApiModalBtn" type="button" class="py-1.5 px-2 rounded-lg bg-[#F7FAFF] hover:bg-[#EAF2FC] border border-[#C9DCF4] text-[#0B2239] font-medium flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="code-2" class="w-3.5 h-3.5 text-[#0284C7]"></i> B2B API
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Column 2: Center Workspace (Clean White Canvas + Ocean/Sky Blue) -->
+  <main class="flex-1 flex flex-col min-w-0 bg-white">
+    <!-- Top Header -->
+    <header class="h-14 px-5 border-b border-[#C9DCF4] bg-[#F7FAFF] flex items-center justify-between shrink-0">
+      <div>
+        <h1 class="font-bold text-[#0B2239] text-sm">LEVM Workspace</h1>
+        <p class="text-[11px] text-[#4A6582]">Speak in Any Indian Mother Tongue. Receive Peak, Emotionally Aligned English Intelligence.</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <div class="bg-white p-1 rounded-xl border border-[#C9DCF4] flex items-center gap-1 shadow-2xs">
+          <button id="modeStandardBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[#0284C7] text-white transition">Standard Chat</button>
+          <button id="modeCompareBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-medium text-[#4A6582] hover:text-[#0B2239] transition">Side-by-Side Judge</button>
+        </div>
+        <button id="toggleXrayBtn" type="button" title="Toggle Bridge X-Ray Panel" class="p-2 rounded-xl bg-white hover:bg-[#EAF2FC] border border-[#C9DCF4] text-[#0F4C81] transition">
+          <i data-lucide="panel-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat / Compare Stream -->
+    <div id="workspaceStream" class="flex-1 overflow-y-auto p-6 space-y-5 bg-white">
+      <div id="emptyHero" class="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto space-y-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-[#EAF2FC] border border-[#B8D0EC] flex items-center justify-center text-[#0284C7] shadow-xs">
+          <i data-lucide="audio-waveform" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-lg font-bold text-[#0B2239]">Speak or Write in Your Indian Language</h2>
+        <p class="text-xs text-[#4A6582] leading-relaxed">
+          Tap <strong class="text-[#0B2239]">Speak</strong> and talk naturally in Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Rajasthani, Odia, Haryanvi, Kashmiri, or code-mixed slangs (Tanglish, Hinglish, Tenglish). LEVM delivers clear, empathetic <strong class="text-[#0284C7]">English</strong> text and neural voice.
+        </p>
+      </div>
+    </div>
+
+    <!-- Bottom Multi-Modal Input Dock -->
+    <div class="p-4 border-t border-[#C9DCF4] bg-[#F7FAFF] shrink-0">
+      <div class="max-w-4xl mx-auto space-y-2.5">
+        <!-- 3 Judge Demo Presets -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="preset-btn text-[11px] font-medium px-3 py-1.5 rounded-full bg-white hover:bg-[#EAF2FC] border border-[#B8D0EC] text-[#0B2239] shadow-2xs transition"
+            data-lang="Tamil" data-dialect="Tanglish (Tamil + English)"
+            data-text="Anna, enga theru mukkula puthusa oru periya supermarket open pannitanga. En maligai kadai business half-aa kurainju pochu, kaaila budget illa. Kadai-a eppadi kaappathurathu nu romba tension-aa irukku.">
+            Stressed Shop Owner (Tanglish)
+          </button>
+          <button type="button" class="preset-btn text-[11px] font-medium px-3 py-1.5 rounded-full bg-white hover:bg-[#EAF2FC] border border-[#B8D0EC] text-[#0B2239] shadow-2xs transition"
+            data-lang="Hindi" data-dialect="Hinglish (Hindi + English)"
+            data-text="Yaar mera order 5 din se stuck hai aur kal mere bhai ki shaadi hai! Agar aaj evening tak delivery nahi hui toh mujhe turant refund chahiye, warna main dobara kabhi order nahi karunga.">
+            Urgent Customer (Hinglish)
+          </button>
+          <button type="button" class="preset-btn text-[11px] font-medium px-3 py-1.5 rounded-full bg-white hover:bg-[#EAF2FC] border border-[#B8D0EC] text-[#0B2239] shadow-2xs transition"
+            data-lang="Telugu" data-dialect="Tenglish (Telugu + English)"
+            data-text="Anna, repu naaku Python coding interview undi kani recursion inka dynamic programming asal artham kavatledu. Simple ga real-life example tho cheppava please, chala tension ga undi.">
+            Confused Student (Tenglish)
+          </button>
+        </div>
+
+        <!-- Live Mic Recording Banner -->
+        <div id="recordingBanner" class="hidden px-3 py-1.5 rounded-lg bg-[#E6F2FD] border border-[#7CC0F5] text-xs text-[#0B3A64] flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#0284C7] animate-ping"></span>
+            <span id="recordingStatusText">Listening & recording... Tap Stop when done.</span>
+          </div>
+          <button id="stopMicInlineBtn" type="button" class="text-[11px] font-semibold text-[#0284C7] hover:underline">Stop & Transcribe</button>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="flex items-end gap-2 bg-white border border-[#B8D0EC] focus-within:border-[#0284C7] rounded-xl p-2.5 shadow-xs">
+          <textarea id="chatInput" rows="1" placeholder="Tap Speak or type in Tamil, Hindi, Telugu, Kannada, Malayalam..."
+            class="flex-1 bg-transparent text-sm text-[#0B2239] placeholder-[#6B85A3] resize-none focus:outline-none max-h-32 py-1 px-1.5"></textarea>
+
+          <!-- Tap-to-Speak & Record Mic Button -->
+          <button id="micBtn" type="button" title="Tap to Speak & Record" class="px-2.5 py-2 rounded-lg bg-[#F0F7FF] hover:bg-[#E1EFFD] border border-[#B8D0EC] text-[#0F4C81] transition flex items-center gap-1.5">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+            <span id="micLabel" class="text-[11px] font-semibold">Speak</span>
+            <span id="micWave" class="hidden flex items-end gap-0.5 h-3.5">
+              <span class="wave-bar w-0.5 h-3 bg-white"></span>
+              <span class="wave-bar w-0.5 h-3 bg-white"></span>
+              <span class="wave-bar w-0.5 h-3 bg-white"></span>
+            </span>
+          </button>
+
+          <!-- Handwriting / Draw Canvas Button -->
+          <button id="ocrBtn" type="button" title="Handwriting Photo or Draw Canvas" class="p-2 rounded-lg bg-[#F0F7FF] hover:bg-[#E1EFFD] border border-[#B8D0EC] text-[#0F4C81] transition">
+            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Send Button -->
+          <button id="sendBtn" type="button" class="px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition">
+            <span>Send</span>
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Column 3: Right Collapsible Panel — LEVM Bridge X-Ray (White & Blue Cards) -->
+  <aside id="xrayPanel" class="w-80 xl:w-96 bg-[#F7FAFF] border-l border-[#C9DCF4] p-4 overflow-y-auto space-y-3 shrink-0">
+    <div class="flex items-center justify-between pb-1">
+      <div>
+        <h2 class="font-bold text-[#0B2239] text-sm">LEVM Bridge X-Ray</h2>
+        <p class="text-[11px] text-[#4A6582]">Live 4-Layer Telemetry</p>
+      </div>
+      <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-white text-[#0284C7] border border-[#B8D0EC]">English Out</span>
+    </div>
+
+    <!-- Card 1: EAP -->
+    <div class="p-3.5 rounded-xl bg-white border border-[#C9DCF4] shadow-2xs space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-[#0B2239] flex items-center gap-1.5">
+          <span class="text-[#0284C7] font-mono">01</span>
+          <span>EAP — Emotion & Dialect</span>
+        </span>
+        <span id="xrayLangBadge" class="text-[10px] font-medium px-2 py-0.5 rounded bg-[#F0F7FF] border border-[#C9DCF4] text-[#0F4C81]">Ready</span>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-[#4A6582]">Emotion: <strong id="xrayEmotion" class="text-[#0B2239] capitalize">Waiting for input</strong></span>
+        <span id="xrayIntensityText" class="text-[#0284C7] font-mono font-semibold">0%</span>
+      </div>
+      <div class="w-full h-1.5 bg-[#E6F1FC] rounded-full overflow-hidden">
+        <div id="xrayIntensityBar" class="h-full bg-gradient-to-r from-[#0F4C81] to-[#0284C7] transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div id="xrayTags" class="flex flex-wrap gap-1 pt-0.5 text-[10px] text-[#0F4C81]"></div>
+    </div>
+
+    <!-- Card 2: Emotive-Cultural Bridge -->
+    <div class="p-3.5 rounded-xl bg-white border border-[#C9DCF4] shadow-2xs space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-[#0B2239] flex items-center gap-1.5">
+          <span class="text-[#0284C7] font-mono">02</span>
+          <span>Emotive-Cultural Bridge</span>
+        </span>
+        <span id="xrayDepth" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#EBF5FF] text-[#0284C7] border border-[#B8D0EC]">Depth: Ready</span>
+      </div>
+      <div id="xraySyntax" class="text-[10px] font-mono text-[#0F4C81]">Syntax: Target-Adapted English</div>
+      <pre id="xrayEnglishPrompt" class="text-[11px] font-mono text-[#0B2239] bg-[#F7FAFF] p-2.5 rounded-lg border border-[#C9DCF4] whitespace-pre-wrap max-h-36 overflow-y-auto">Enhanced English prompt appears here.</pre>
+    </div>
+
+    <!-- Card 3: Multi-Model Router -->
+    <div class="p-3.5 rounded-xl bg-white border border-[#C9DCF4] shadow-2xs space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-[#0B2239] flex items-center gap-1.5">
+          <span class="text-[#0284C7] font-mono">03</span>
+          <span>Multi-Model Router</span>
+        </span>
+        <span id="xrayCostTier" class="text-[10px] font-medium px-2 py-0.5 rounded bg-[#F0F7FF] border border-[#C9DCF4] text-[#0F4C81]">Auto</span>
+      </div>
+      <div class="text-xs space-y-1 text-[#4A6582]">
+        <div>Target: <span id="xrayTargetModel" class="text-[#0B2239] font-mono font-medium">AUTO</span></div>
+        <div>Actual: <span id="xrayActualModel" class="text-[#0284C7] font-mono font-medium">Ready</span></div>
+        <div id="xrayFallbackNote" class="text-[11px] text-[#0F4C81] hidden"></div>
+      </div>
+      <details class="pt-1">
+        <summary class="text-[11px] text-[#0284C7] font-medium cursor-pointer hover:underline select-none">View Peak English LLM Output</summary>
+        <pre id="xrayPeakEnglish" class="mt-2 text-[11px] font-mono text-[#0B2239] bg-[#F7FAFF] p-2.5 rounded-lg border border-[#C9DCF4] whitespace-pre-wrap max-h-36 overflow-y-auto">Peak English reasoning will appear here.</pre>
+      </details>
+    </div>
+
+    <!-- Card 4: NES & Latency -->
+    <div class="p-3.5 rounded-xl bg-white border border-[#C9DCF4] shadow-2xs space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-[#0B2239] flex items-center gap-1.5">
+          <span class="text-[#0284C7] font-mono">04</span>
+          <span>NES & Latency</span>
+        </span>
+        <span id="xrayTotalMs" class="text-[10px] font-mono font-semibold text-[#0284C7]">0 ms</span>
+      </div>
+      <div class="text-[11px] text-[#4A6582]">Output Voice: <span id="xrayVoiceMeta" class="text-[#0B2239] font-medium">en-IN-NeerjaNeural (English)</span></div>
+      <div id="xrayLatencyBars" class="space-y-1.5 text-[10px] text-[#4A6582] pt-1"></div>
+    </div>
+  </aside>
+
+  <!-- Modal: Handwriting Upload & Draw Canvas -->
+  <div id="ocrModal" class="hidden fixed inset-0 bg-[#0B2239]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white border border-[#C9DCF4] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-[#0B2239]">Handwriting / Written Input (Vision OCR)</h3>
+        <button id="closeOcrModal" type="button" class="p-1 text-[#4A6582] hover:text-[#0B2239]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5">
+        <div class="text-xs text-[#4A6582]">Draw or write in your Indian language below, or upload a photo:</div>
+        <canvas id="drawCanvas" width="380" height="170" class="w-full bg-[#F7FAFF] border border-[#B8D0EC] rounded-xl cursor-crosshair touch-none"></canvas>
+        <div class="flex items-center justify-between gap-2">
+          <button id="clearCanvasBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#F7FAFF] hover:bg-[#EAF2FC] border border-[#C9DCF4] text-xs text-[#0B2239] font-medium transition">Clear</button>
+          <label for="ocrFileInput" class="px-3 py-1.5 rounded-lg bg-[#F7FAFF] hover:bg-[#EAF2FC] border border-[#C9DCF4] text-xs text-[#0B2239] font-medium cursor-pointer transition">
+            Upload Photo
+            <input id="ocrFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="runCanvasOcrBtn" type="button" class="px-4 py-1.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-xs text-white font-semibold transition">Extract Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: API Keys Override -->
+  <div id="keysModal" class="hidden fixed inset-0 bg-[#0B2239]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white border border-[#C9DCF4] rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-[#0B2239]">API Provider Keys (Runtime Override)</h3>
+        <button id="closeKeysModal" type="button" class="p-1 text-[#4A6582] hover:text-[#0B2239]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-[#4A6582]">Leave blank to use keys already loaded from backend <code>.env</code>.</p>
+      <input id="keyGroq" type="password" placeholder="GROQ_API_KEY (Free)" class="w-full bg-[#F7FAFF] border border-[#C9DCF4] focus:border-[#0284C7] focus:outline-none rounded-lg px-3 py-2 text-xs text-[#0B2239]" />
+      <input id="keyGemini" type="password" placeholder="GEMINI_API_KEY (Free)" class="w-full bg-[#F7FAFF] border border-[#C9DCF4] focus:border-[#0284C7] focus:outline-none rounded-lg px-3 py-2 text-xs text-[#0B2239]" />
+      <input id="keyOpenai" type="password" placeholder="OPENAI_API_KEY (Optional)" class="w-full bg-[#F7FAFF] border border-[#C9DCF4] focus:border-[#0284C7] focus:outline-none rounded-lg px-3 py-2 text-xs text-[#0B2239]" />
+      <input id="keyAnthropic" type="password" placeholder="ANTHROPIC_API_KEY (Optional)" class="w-full bg-[#F7FAFF] border border-[#C9DCF4] focus:border-[#0284C7] focus:outline-none rounded-lg px-3 py-2 text-xs text-[#0B2239]" />
+      <button id="saveKeysBtn" type="button" class="w-full py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-xs font-semibold text-white transition">Save Keys Locally</button>
+    </div>
+  </div>
+
+  <!-- Modal: B2B / WhatsApp API Integration -->
+  <div id="apiModal" class="hidden fixed inset-0 bg-[#0B2239]/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white border border-[#C9DCF4] rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-[#0B2239]">Headless B2B & WhatsApp Voice API</h3>
+        <button id="closeApiModal" type="button" class="p-1 text-[#4A6582] hover:text-[#0B2239]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-[#4A6582]">Plug LEVM into any WhatsApp bot, e-commerce support desk, or mobile app (accepts any Indian language, returns locked English):</p>
+      <pre id="curlSnippet" class="text-[11px] font-mono bg-[#F7FAFF] p-3 rounded-xl border border-[#C9DCF4] text-[#0B2239] overflow-x-auto">curl -X POST http://127.0.0.1:8001/api/v1/levm/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_text": "Anna, enga kadai business romba slow-aa irukku",
+    "language": "Tamil",
+    "dialect": "Tanglish (Tamil + English)",
+    "output_language": "English",
+    "target_provider": "auto"
+  }'</pre>
+      <div class="flex justify-between items-center text-xs pt-1">
+        <button id="copyCurlBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#F7FAFF] hover:bg-[#EAF2FC] border border-[#C9DCF4] text-[#0B2239] font-medium transition">Copy cURL</button>
+        <a href="/docs" target="_blank" class="text-[#0284C7] hover:underline font-semibold">Open Interactive Swagger Docs (/docs) &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toastBanner" class="hidden fixed bottom-24 right-6 px-3.5 py-2 rounded-xl bg-[#0F4C81] text-xs text-white font-medium shadow-lg z-50"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
