@@ -3,7 +3,9 @@ import uuid
 from datetime import datetime, timezone
 import aiosqlite
 
-DB_PATH = os.getenv("LEVM_DB_PATH", "levm_memory.db")
+DB_PATH = os.getenv("LEVM_DB_PATH") or (
+    "/tmp/levm_memory.db" if os.getenv("VERCEL") else "levm_memory.db"
+)
 
 
 async def init_db() -> None:
